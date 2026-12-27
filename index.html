@@ -46,7 +46,12 @@ canvas{display:block;width:100%;margin:12px 0 4px}
 .b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#22070d;background:radial-gradient(circle at 35% 28%,#fff 0 12%,var(--c) 46%);border:2px solid #22070d}
 .b.no{background:none;border:2px dashed var(--line)}.b.hit{outline:4px solid var(--red);outline-offset:1px}.b.ad{margin-left:10px;border-radius:12px}
 </style>
-<header><h1>La tómbola</h1><div role="tablist" aria-label="Juego"><button role="tab" id="t-melate" aria-selected="true">Melate</button><button role="tab" id="t-tris" aria-selected="false">Tris</button><button role="tab" id="t-zodiaco" aria-selected="false">Zodiaco</button></div></header>
+<header><h1>La tómbola</h1><div role="tablist" aria-label="Juego"><button role="tab" id="t-melate" aria-selected="true">Melate</button><button role="tab" id="t-tris" aria-selected="false">Tris</button><button role="tab" id="t-zodiaco" aria-selected="false">Zodiaco</button><button role="tab" id="t-guardados" aria-selected="false">Guardados</button></div></header>
+<style>@media(max-width:480px){[role=tablist]{width:100%;gap:6px}[role=tab]{flex:1 1 auto;padding:0 6px;font-size:15px}}#vista #keep{margin-top:14px}#vista #keep li{background:var(--pane);border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:14px}#vista .tray{grid-template-columns:92px minmax(0,1fr)}.kt{margin:0 0 8px}.kt small{display:block}.kf{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:2px solid var(--line);padding-top:10px}</style>
+<section id="vista" hidden><h2 style="margin-top:24px">Resultados guardados</h2>
+<div class="row"><label class="row"><span>Ver</span><select id="kf"><option value="">Todos</option><option value="melate">Melate</option><option value="tris">Tris</option><option value="zodiaco">Zodiaco</option></select></label><span id="kn"></span></div>
+<ul id="keep"></ul></section>
+<div id="juego">
 <canvas id="cv" role="img" aria-label="Urna con esferas numeradas mezclándose"></canvas>
 <p id="now" aria-live="polite">Lista para sortear</p>
 <style>#bet fieldset{border:0;padding:0;margin:0}#bet legend{font-weight:700;padding:0;margin-bottom:6px}
@@ -74,10 +79,8 @@ canvas{display:block;width:100%;margin:12px 0 4px}
 
 <style>#hist{list-style:none;padding:0;margin:0}#hist li{padding:10px 0;border-top:2px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}</style>
 <style>#hist,#keep{list-style:none;padding:0;margin:0}#keep li{padding:10px 0;border-top:2px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.act{display:block;margin-top:8px}#keep small{font-size:14px}</style>
-<h2>Resultados guardados</h2>
-<ul id="keep"></ul>
 <h2>Tus sorteos simulados</h2>
-<p>Aquí quedan los últimos 20. Guarda los que quieras conservar.</p>
+<p>Aquí quedan los últimos 20. Guarda los que quieras conservar y míralos en la pestaña Guardados.</p>
 <ul id="hist"></ul><button id="clr" hidden>Borrar historial y cuenta</button>
 
 <h2>Cómo funciona</h2>
@@ -85,6 +88,7 @@ canvas{display:block;width:100%;margin:12px 0 4px}
 <p id="pz" hidden>En el Zodiaco se usa la estructura oficial de premios: 7 millones el sorteo normal y 11 el Especial, por la serie de 20 cachitos. A cada premio se le descuenta 7 % de impuestos; al reintegro no, porque solo te devuelve lo que pagaste.</p>
 <p id="pm">Los premios son los del Melate 4308 (23 de diciembre de 2026), menos 7 % de impuestos. Desde 4 aciertos cambian en cada sorteo. Para 6 aciertos se usa la bolsa mínima: 30 millones en Melate, 20 en Revancha y 10 en Revanchita. Para 5 más el adicional se cuenta el premio de 5 aciertos, así que es una estimación baja. En Tris se usan los premios publicados por cada peso, sin descontarles más impuestos.</p>
 <p>El azar lo pone el generador criptográfico de tu navegador; la animación solo lo muestra. Ningún sorteo influye en el siguiente, así que esto no predice resultados reales. Es un simulador independiente, sin relación con la Lotería Nacional.</p>
+</div>
 <footer style="margin-top:36px;padding-top:14px;border-top:2px solid var(--line);font-weight:600">Creado por @A3B6M9</footer>
 </main>
 <script>{
@@ -186,11 +190,18 @@ function bet(){const b=S.tris;$('bet').innerHTML=`<fieldset><legend>Modalidades<
 const total=()=>{const e=$('tc');if(e)e.textContent=betOk()?'Costo del boleto: '+$$(cost({t:'tris',b:S.tris})):'';for(const i of ids)if($('k-'+i))$('k-'+i).textContent=mask(i,S.picks.tris)};
 const betNew=()=>{res=[];green=null;$('stats').innerHTML='';total();msg();trays();cash();if(betOk())save()};
 function msg(){const ok=valid();$('msg').textContent=ok?'':S.tab==='tris'&&!betOk()?(S.tris.m.length?'El total de la apuesta debe ser de $1 a $100, multiplicador incluido.':'Elige al menos una modalidad.'):S.tab==='melate'?'Pon seis números distintos del 1 al 56.':S.tab==='tris'?'Pon cinco cifras del 0 al 9.':'Pon cuatro cifras del 0 al 9.';lock()}
-function lock(){const no=busy||!valid();$('s1').disabled=$('s2').disabled=no;$('mod').disabled=$('rnd').disabled=$('t-melate').disabled=$('t-tris').disabled=$('t-zodiaco').disabled=busy;document.querySelectorAll('#zbet select,#zs,#pick input,#bet input,#bet button').forEach(e=>e.disabled=busy);$('go').textContent=busy?'Ir al resultado':'Sortear';$('go').disabled=!busy&&!valid()}
+function lock(){const no=busy||!valid();$('s1').disabled=$('s2').disabled=no;$('mod').disabled=$('rnd').disabled=$('t-melate').disabled=$('t-tris').disabled=$('t-zodiaco').disabled=$('t-guardados').disabled=busy;document.querySelectorAll('#zbet select,#zs,#pick input,#bet input,#bet button').forEach(e=>e.disabled=busy);$('go').textContent=busy?'Ir al resultado':'Sortear';$('go').disabled=!busy&&!valid()}
 function fields(){const g=G[S.tab];$('pick').innerHTML=pick().map((v,i)=>`<input id="${S.tab}-n${i}" inputmode="numeric" maxlength="${g.pad}" aria-label="Número ${i+1}" value="${v===null?'':fmt(v)}">`).join('');msg()}
 const item=(h,k)=>(h.t==='zodiaco'?`<li><b>${Z[h.z.e?1:0].n}</b>, ${SG[h.z.s]} ${h.p.join('')}, ${h.z.q} ${h.z.q===1?'cachito':'cachitos'}<br>Premio mayor: ${SG[h.r[0].s]} ${z4(h.r[0].n)}<br>${zwin(num(h.p),h.z.s,h.r[0],h.z).map(x=>x[1]).join(', ')||'Sin premio'}<br>Gastado ${$$(cost(h))}, ganado ${$$(won(h))}</li>`:`<li><b>${h.t==='tris'?'Tris':'Melate'}</b>, jugada ${h.p.map(x=>fmt(x,h.t)).join(h.t==='tris'?'':'-')}<br>${h.r.map((r,k)=>{const s=h.t==='tris'?r.join(''):[...r.slice(0,6)].sort((a,b)=>a-b).map(x=>fmt(x,h.t)).join('-')+(r[6]!==undefined?' + '+fmt(r[6],h.t):''),n=hits(r,h.t,h.p);return h.t==='tris'?`Salió ${s}${h.b?.x?', multiplicador '+(h.g?'verde':'blanca'):''}<br>${(h.b||B0).m.map(i=>M[i][0]+(ok5(i,r,h.p)?' (ganó)':'')).join(', ')}`:`${G.melate.rows[k]}: ${s} (${n} ${n===1?'acierto':'aciertos'})`}).join('<br>')}<br>Gastado ${$$(cost(h))}, ganado ${$$(won(h))}</li>`).replace(/<\/li>$/,(k==='g'?(isK(h)?'<button class="act" disabled>Guardado</button>':`<button class="act" data-g="${h.id}">Guardar</button>`):`${h.f?`<br><small>${new Date(h.f).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small>`:''}<button class="act" data-x="${h.id}">Quitar</button>`)+'</li>');
+const vb=(v,t,h,ad)=>`<span class="b ${h?'hit':''} ${ad?'ad':''}" style="--c:${colr(v,t)}">${fmt(v,t)}</span>`;
+const vrow=(n,sub,b)=>`<div class="tray"><div><b>${n}</b><small>${sub}</small></div><div class="balls">${b}</div></div>`;
+const card=h=>{const t=h.t,g=won(h),c=cost(h);let ti,b,x='';
+ if(t==='zodiaco'){const m=h.r[0],d=z4(m.n).split('').map(Number),o=zwin(num(h.p),h.z.s,m,h.z);ti=`${Z[h.z.e?1:0].n}: ${SG[h.z.s]} ${h.p.join('')}, ${h.z.q} ${h.z.q===1?'cachito':'cachitos'}`;b=vrow('Premio mayor',SG[m.s],d.map((v,i)=>vb(v,t,m.s===h.z.s&&v===h.p[i])).join(''));x=o.length?o.map(y=>y[1]+' '+$$(y[2])).join('<br>'):'Sin premio ni reintegro'}
+ else if(t==='tris'){const q=h.b||B0,w=q.m.filter(i=>ok5(i,h.r[0],h.p));ti='Tris: '+h.p.join('');b=vrow('Salió',q.x?'Multiplicador '+(h.g?'verde':'blanca'):'',h.r[0].map((v,i)=>vb(v,t,v===h.p[i])).join(''));x='Jugaste '+q.m.map(i=>M[i][0]).join(', ')+'<br>'+(w.length?w.map(i=>M[i][0]+' ganó '+$$(pays(i,q,h.g))).join('<br>'):'Ninguna modalidad ganó')}
+ else{ti='Melate: '+h.p.map(v=>fmt(v,t)).join('-');b=h.r.map((r,k)=>{const n=hits(r,t,h.p);return vrow(G.melate.rows[k],n+(n===1?' acierto':' aciertos')+'<br>'+$$(win(t,k,r,h.p)),r.map((v,i)=>vb(v,t,i<6&&h.p.includes(v),i===6)).join(''))}).join('')}
+ return `<li><p class="kt"><b>${ti}</b>${h.f?`<small>${new Date(h.f).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small>`:''}</p>${b}${x?`<p>${x}</p>`:''}<div class="kf"><span>Gastado ${$$(c)}, ganado ${$$(g)}<br><b>Resultado ${$$(g-c)}</b></span><button data-x="${h.id}">Quitar</button></div></li>`};
 const isK=h=>S.keep.some(x=>x.id===h.id);
-function kept(){$('keep').innerHTML=S.keep.length?S.keep.map(h=>item(h,'x')).join(''):'<li>Todavía no guardas ninguno. Después de un sorteo, toca Guardar este resultado.</li>';const h=S.hist[0],on=!busy&&res.length>0&&h;$('sv').hidden=!on;if(on){const y=isK(h);$('sv').disabled=y;$('sv').textContent=y?'Resultado guardado':'Guardar este resultado'}}
+function kept(){const f=$('kf').value,L=S.keep.filter(h=>!f||h.t===f);$('kn').textContent=L.length?L.length+(L.length===1?' resultado':' resultados'):'';$('keep').innerHTML=L.length?L.map(card).join(''):S.keep.length?'<li>No tienes guardados de este juego.</li>':'<li>Todavía no guardas ninguno. Después de un sorteo, toca Guardar este resultado.</li>';const h=S.hist[0],on=!busy&&res.length>0&&h;$('sv').hidden=!on;if(on){const y=isK(h);$('sv').disabled=y;$('sv').textContent=y?'Resultado guardado':'Guardar este resultado'}}
 const keep=id=>{const h=S.hist.find(x=>x.id===id);if(!h||isK(h))return;S.keep.unshift(h);save();hist()};
 function hist(){kept();$('hist').innerHTML=S.hist.length?S.hist.map(h=>item(h,'g')).join(''):'<li>Aún no hay sorteos. Presiona Sortear para hacer el primero.</li>';$('clr').hidden=!S.hist.length}
 function tab(t){S.tab=t;res=[];green=null;zr=null;for(const k of ['melate','tris','zodiaco'])$('t-'+k).setAttribute('aria-selected',k===t);$('how').textContent=G[t].how;$('stats').innerHTML='';$('now').textContent='Lista para sortear';$('modl').hidden=t!=='melate';$('zbet').hidden=$('zsl').hidden=$('pz').hidden=t!=='zodiaco';$('pm').hidden=t==='zodiaco';$('ze').value=S.z.e?1:0;$('zq').value=S.z.q;$('zs').value=S.z.s;$('bet').hidden=t!=='tris';bet();$('mod').value=S.mod;fields();trays();lay();cash();save()}
@@ -214,7 +225,8 @@ function many(N){if(S.tab==='zodiaco')return zmany(N);const t=S.tab,p=pick(),n=G
  const mx=Math.max(1,...c),th=k=>t==='tris'?.1**M[b.m[k]][1].length:C(6,k)*C(50,6-k)/C(56,6),f=x=>x.toLocaleString('es-MX'),one=x=>x>=.01?(x*100).toFixed(1)+' %':'1 en '+f(Math.round(1/x));
  $('stats').innerHTML=sum(`Si hubieras jugado ${f(N)} veces`,cost({t,m,b:S.tris})*N,w)+`<p>${f(N)} sorteos de ${t==='tris'?'Tris':'Melate'}, sin animación. A la derecha, cuántas veces ${t==='tris'?'ganó cada modalidad':'pasó'} y la probabilidad exacta.</p>`+c.map((v,k)=>`<div class="bar"><span>${t==='tris'?M[b.m[k]][0]:k+(k===1?' acierto':' aciertos')}</span><span><i style="width:${v/(t==='tris'?mx:N)*100}%${v?'':';visibility:hidden'}"></i></span><span>${f(v)}<br>${one(th(k))}</span></div>`).join('')}
 $('go').onclick=go;$('s1').onclick=()=>many(1000);$('s2').onclick=()=>many(100000);
-$('t-melate').onclick=()=>tab('melate');$('t-tris').onclick=()=>tab('tris');$('t-zodiaco').onclick=()=>tab('zodiaco');
+const view=v=>{const k=v==='guardados';$('vista').hidden=!k;$('juego').hidden=k;for(const x of ['melate','tris','zodiaco','guardados'])$('t-'+x).setAttribute('aria-selected',x===v);if(k){kept();return}if(v!==S.tab)tab(v);else wake(400)};
+for(const x of ['melate','tris','zodiaco','guardados'])$('t-'+x).onclick=()=>view(x);$('kf').onchange=()=>kept();
 $('zs').innerHTML=SG.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('zq').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1===20?'20 (serie)':i+1}</option>`).join('');
 const znew=()=>{zr=null;res=[];$('stats').innerHTML='';$('now').textContent='Lista para sortear';trays();cash();save()};
 $('ze').onchange=e=>{S.z.e=e.target.value==='1';znew()};$('zq').onchange=e=>{S.z.q=+e.target.value;znew()};$('zs').onchange=e=>{S.z.s=+e.target.value;znew()};

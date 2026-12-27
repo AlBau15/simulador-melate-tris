@@ -11,6 +11,7 @@ Abre `index.html` en un navegador. No hay que instalar nada. El historial se gua
 - Melate solo, con Revancha o con Revancha y Revanchita.
 - Tris con siete modalidades y multiplicador.
 - Sorteo Zodiaco y Zodiaco Especial, con premios directos, aproximaciones, terminaciones y reintegros.
+- Pestaña Guardados para conservar y ver los resultados que elijas.
 - Prueba de una jugada en 1,000 o 100,000 sorteos.
 
 ## Aviso
