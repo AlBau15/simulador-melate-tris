@@ -60,6 +60,7 @@ canvas{display:block;width:100%;margin:12px 0 4px}
 <div id="trays" style="margin-top:14px"></div>
 <style>.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;background:var(--pane);border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0}.sum p{grid-column:1/-1;margin:0;font-weight:700}.sum span{font-size:14px}.sum b{display:block;font-size:clamp(17px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}</style>
 <div id="cash" aria-live="polite"></div>
+<button id="sv" style="width:100%" hidden>Guardar este resultado</button>
 
 <style>#pick input{width:52px;text-align:center;padding:0}#msg{font-weight:600;min-height:24px}</style>
 <h2>Tu jugada</h2>
@@ -72,7 +73,11 @@ canvas{display:block;width:100%;margin:12px 0 4px}
 <div id="stats" style="margin-top:12px"></div>
 
 <style>#hist{list-style:none;padding:0;margin:0}#hist li{padding:10px 0;border-top:2px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}</style>
+<style>#hist,#keep{list-style:none;padding:0;margin:0}#keep li{padding:10px 0;border-top:2px solid var(--line);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.act{display:block;margin-top:8px}#keep small{font-size:14px}</style>
+<h2>Resultados guardados</h2>
+<ul id="keep"></ul>
 <h2>Tus sorteos simulados</h2>
+<p>Aquí quedan los últimos 20. Guarda los que quieras conservar.</p>
 <ul id="hist"></ul><button id="clr" hidden>Borrar historial y cuenta</button>
 
 <h2>Cómo funciona</h2>
@@ -91,7 +96,7 @@ const rnd=n=>{const lim=4294967296-4294967296%n;let x;do x=u32();while(x>=lim);r
 const take=(n,k)=>{const a=Array.from({length:n},(_,i)=>i+1);for(let i=0;i<k;i++){const j=i+rnd(n-i);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)};
 const G={melate:{rows:['Melate','Revancha','Revanchita'],n:6,pad:2,min:1,max:56,how:'Una urna con 56 esferas, del 1 al 56. En Melate salen seis y luego una séptima, el adicional; la esfera que sale no regresa, por eso no se repiten. Después la urna se llena otra vez para Revancha y otra para Revanchita, con seis esferas cada una. El orden no importa.'},
 tris:{rows:['Tris'],n:5,pad:1,min:0,max:9,how:'Cinco urnas, una por cifra, cada una con diez esferas del 0 al 9. Sale una de cada urna, por eso las cifras sí se pueden repetir y el orden importa. Cada modalidad mira solo una parte de tu número: Directa 4 y Directa 3 usan las últimas cifras. Si agregas el multiplicador, al final se saca una esfera de una urna con dos blancas y una verde; solo la verde lo activa, y solo cobras si además acertaste tu modalidad.'}};
-let S={tab:'melate',picks:{melate:[1,2,3,5,8,13],tris:[1,2,3,5,8]},hist:[],mod:3,tot:null,tris:null,z:null};
+let S={tab:'melate',picks:{melate:[1,2,3,5,8,13],tris:[1,2,3,5,8]},hist:[],mod:3,tot:null,tris:null,z:null,keep:[]};
 /* zodiaco: montos por serie, en pesos */
 G.zodiaco={rows:['Zodiaco'],n:4,pad:1,min:0,max:9,how:'Hay 120,000 billetes: del 0000 al 9999 en cada uno de los 12 signos. Se usan tres esferas: una de signos, una de números y una de premios. Sale un signo y le tocan 50 números; con cada número sale su premio. Se repite hasta completar los 12 signos, y así se reparten 600 premios directos. El premio mayor puede salir en cualquier momento. Después se calculan, a partir del premio mayor, los premios por aproximación, por terminación y los reintegros. Aquí se supone que los números que salen no regresan a la esfera, porque el reglamento no lo aclara.'};
 S.picks.zodiaco=[0,3,6,9];
@@ -109,7 +114,7 @@ const zwin=(n,g,m,b)=>{const T=Z[b.e?1:0],o=[],pr=(k,t,a)=>{const c=a*5*b.q;o.pu
 const zsum=o=>o.reduce((a,x)=>a+x[2],0);
 let zr=null;
 const M={d5:['Directa 5',[0,1,2,3,4],50000,200000],d4:['Directa 4',[1,2,3,4],5000,20000],d3:['Directa 3',[2,3,4],500,2000],pi:['Par inicial',[0,1],50,200],pf:['Par final',[3,4],50,200],ni:['Número inicial',[0],5,20],nf:['Número final',[4],5,20]},ids=Object.keys(M),B0={m:['d5'],a:1,x:false};
-const fix=()=>{if(![1,2,3].includes(S.mod))S.mod=3;if(!S.tris||!Array.isArray(S.tris.m))S.tris={...B0,m:[...B0.m]};if(S.picks.zodiaco?.length!==4)S.picks.zodiaco=[0,3,6,9];if(!S.z||!(S.z.s>=0&&S.z.s<12)||!(S.z.q>=1&&S.z.q<=20))S.z={s:0,e:false,q:1};if(!S.tot){S.tot={n:0,c:0,w:0};for(const h of S.hist)add(h)}};
+const fix=()=>{if(![1,2,3].includes(S.mod))S.mod=3;if(!S.tris||!Array.isArray(S.tris.m))S.tris={...B0,m:[...B0.m]};if(S.picks.zodiaco?.length!==4)S.picks.zodiaco=[0,3,6,9];if(!S.z||!(S.z.s>=0&&S.z.s<12)||!(S.z.q>=1&&S.z.q<=20))S.z={s:0,e:false,q:1};if(!Array.isArray(S.keep))S.keep=[];S.hist.forEach((h,i)=>{h.id??='v'+Date.now()+'-'+i});if(!S.tot){S.tot={n:0,c:0,w:0};for(const h of S.hist)add(h)}};
 try{const o=JSON.parse(localStorage.getItem('tombola')||'null');if(o&&G[o.tab]&&o.picks?.melate?.length===6&&o.picks?.tris?.length===5&&Array.isArray(o.hist))S=o}catch{}
 /* dinero, en centavos */
 const PAY=[{2:2688,2.5:3226,3:4301,3.5:16129,4:45253,4.5:204896,5:5054113,5.5:5054113,6:3e9},{2:1075,3:2688,4:108011,5:3934352,6:2e9},{6:1e9}];
@@ -122,7 +127,7 @@ const won=h=>h.t==='zodiaco'?zsum(zwin(num(h.p),h.z.s,h.r[0],h.z)):h.t==='tris'?
 const add=h=>{S.tot.n++;S.tot.c+=cost(h);S.tot.w+=won(h)};
 const $$=c=>(c<0?'−':'')+'$'+(Math.abs(c)/100).toLocaleString('es-MX',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const sum=(t,c,w)=>`<div class="sum"><p>${t}</p><span>Gastado<b>${$$(c)}</b></span><span>Ganado<b>${$$(w)}</b></span><span>${w>=c?'Vas arriba':'Vas abajo'}<b>${$$(w-c)}</b></span></div>`;
-const cash=()=>{const h=S.hist[0],now=!busy&&res.length&&h;$('cash').innerHTML=(now?sum('Este sorteo',cost(h),won(h)).replace('Vas arriba','Resultado').replace('Vas abajo','Resultado'):'')+(S.tot.n?sum(`Llevas ${S.tot.n.toLocaleString('es-MX')} ${S.tot.n===1?'sorteo':'sorteos'}`,S.tot.c,S.tot.w):'')};
+const cash=()=>{kept();const h=S.hist[0],now=!busy&&res.length&&h;$('cash').innerHTML=(now?sum('Este sorteo',cost(h),won(h)).replace('Vas arriba','Resultado').replace('Vas abajo','Resultado'):'')+(S.tot.n?sum(`Llevas ${S.tot.n.toLocaleString('es-MX')} ${S.tot.n===1?'sorteo':'sorteos'}`,S.tot.c,S.tot.w):'')};
 const rows=()=>S.tab!=='melate'?G[S.tab].rows:G.melate.rows.slice(0,S.mod);
 const save=()=>{try{localStorage.setItem('tombola',JSON.stringify(S))}catch{}};
 let res=[],green=null,busy=false,skip=false,urns=[],W=0,H=0,until=0,raf=0;
@@ -183,16 +188,20 @@ const betNew=()=>{res=[];green=null;$('stats').innerHTML='';total();msg();trays(
 function msg(){const ok=valid();$('msg').textContent=ok?'':S.tab==='tris'&&!betOk()?(S.tris.m.length?'El total de la apuesta debe ser de $1 a $100, multiplicador incluido.':'Elige al menos una modalidad.'):S.tab==='melate'?'Pon seis números distintos del 1 al 56.':S.tab==='tris'?'Pon cinco cifras del 0 al 9.':'Pon cuatro cifras del 0 al 9.';lock()}
 function lock(){const no=busy||!valid();$('s1').disabled=$('s2').disabled=no;$('mod').disabled=$('rnd').disabled=$('t-melate').disabled=$('t-tris').disabled=$('t-zodiaco').disabled=busy;document.querySelectorAll('#zbet select,#zs,#pick input,#bet input,#bet button').forEach(e=>e.disabled=busy);$('go').textContent=busy?'Ir al resultado':'Sortear';$('go').disabled=!busy&&!valid()}
 function fields(){const g=G[S.tab];$('pick').innerHTML=pick().map((v,i)=>`<input id="${S.tab}-n${i}" inputmode="numeric" maxlength="${g.pad}" aria-label="Número ${i+1}" value="${v===null?'':fmt(v)}">`).join('');msg()}
-function hist(){$('hist').innerHTML=S.hist.length?S.hist.map(h=>h.t==='zodiaco'?`<li><b>${Z[h.z.e?1:0].n}</b>, ${SG[h.z.s]} ${h.p.join('')}, ${h.z.q} ${h.z.q===1?'cachito':'cachitos'}<br>Premio mayor: ${SG[h.r[0].s]} ${z4(h.r[0].n)}<br>${zwin(num(h.p),h.z.s,h.r[0],h.z).map(x=>x[1]).join(', ')||'Sin premio'}<br>Gastado ${$$(cost(h))}, ganado ${$$(won(h))}</li>`:`<li><b>${h.t==='tris'?'Tris':'Melate'}</b>, jugada ${h.p.map(x=>fmt(x,h.t)).join(h.t==='tris'?'':'-')}<br>${h.r.map((r,k)=>{const s=h.t==='tris'?r.join(''):[...r.slice(0,6)].sort((a,b)=>a-b).map(x=>fmt(x,h.t)).join('-')+(r[6]!==undefined?' + '+fmt(r[6],h.t):''),n=hits(r,h.t,h.p);return h.t==='tris'?`Salió ${s}${h.b?.x?', multiplicador '+(h.g?'verde':'blanca'):''}<br>${(h.b||B0).m.map(i=>M[i][0]+(ok5(i,r,h.p)?' (ganó)':'')).join(', ')}`:`${G.melate.rows[k]}: ${s} (${n} ${n===1?'acierto':'aciertos'})`}).join('<br>')}<br>Gastado ${$$(cost(h))}, ganado ${$$(won(h))}</li>`).join(''):'<li>Aún no hay sorteos. Presiona Sortear para hacer el primero.</li>';$('clr').hidden=!S.hist.length}
+const item=(h,k)=>(h.t==='zodiaco'?`<li><b>${Z[h.z.e?1:0].n}</b>, ${SG[h.z.s]} ${h.p.join('')}, ${h.z.q} ${h.z.q===1?'cachito':'cachitos'}<br>Premio mayor: ${SG[h.r[0].s]} ${z4(h.r[0].n)}<br>${zwin(num(h.p),h.z.s,h.r[0],h.z).map(x=>x[1]).join(', ')||'Sin premio'}<br>Gastado ${$$(cost(h))}, ganado ${$$(won(h))}</li>`:`<li><b>${h.t==='tris'?'Tris':'Melate'}</b>, jugada ${h.p.map(x=>fmt(x,h.t)).join(h.t==='tris'?'':'-')}<br>${h.r.map((r,k)=>{const s=h.t==='tris'?r.join(''):[...r.slice(0,6)].sort((a,b)=>a-b).map(x=>fmt(x,h.t)).join('-')+(r[6]!==undefined?' + '+fmt(r[6],h.t):''),n=hits(r,h.t,h.p);return h.t==='tris'?`Salió ${s}${h.b?.x?', multiplicador '+(h.g?'verde':'blanca'):''}<br>${(h.b||B0).m.map(i=>M[i][0]+(ok5(i,r,h.p)?' (ganó)':'')).join(', ')}`:`${G.melate.rows[k]}: ${s} (${n} ${n===1?'acierto':'aciertos'})`}).join('<br>')}<br>Gastado ${$$(cost(h))}, ganado ${$$(won(h))}</li>`).replace(/<\/li>$/,(k==='g'?(isK(h)?'<button class="act" disabled>Guardado</button>':`<button class="act" data-g="${h.id}">Guardar</button>`):`${h.f?`<br><small>${new Date(h.f).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</small>`:''}<button class="act" data-x="${h.id}">Quitar</button>`)+'</li>');
+const isK=h=>S.keep.some(x=>x.id===h.id);
+function kept(){$('keep').innerHTML=S.keep.length?S.keep.map(h=>item(h,'x')).join(''):'<li>Todavía no guardas ninguno. Después de un sorteo, toca Guardar este resultado.</li>';const h=S.hist[0],on=!busy&&res.length>0&&h;$('sv').hidden=!on;if(on){const y=isK(h);$('sv').disabled=y;$('sv').textContent=y?'Resultado guardado':'Guardar este resultado'}}
+const keep=id=>{const h=S.hist.find(x=>x.id===id);if(!h||isK(h))return;S.keep.unshift(h);save();hist()};
+function hist(){kept();$('hist').innerHTML=S.hist.length?S.hist.map(h=>item(h,'g')).join(''):'<li>Aún no hay sorteos. Presiona Sortear para hacer el primero.</li>';$('clr').hidden=!S.hist.length}
 function tab(t){S.tab=t;res=[];green=null;zr=null;for(const k of ['melate','tris','zodiaco'])$('t-'+k).setAttribute('aria-selected',k===t);$('how').textContent=G[t].how;$('stats').innerHTML='';$('now').textContent='Lista para sortear';$('modl').hidden=t!=='melate';$('zbet').hidden=$('zsl').hidden=$('pz').hidden=t!=='zodiaco';$('pm').hidden=t==='zodiaco';$('ze').value=S.z.e?1:0;$('zq').value=S.z.q;$('zs').value=S.z.s;$('bet').hidden=t!=='tris';bet();$('mod').value=S.mod;fields();trays();lay();cash();save()}
 const draw=t=>t==='tris'?[Array.from({length:5},()=>rnd(10))]:[take(56,7),take(56,6),take(56,6)].slice(0,S.mod);
-async function go(){if(busy){skip=true;return}busy=true;skip=false;lock();const t=S.tab;if(t==='zodiaco'){$('cash').innerHTML='';const r=await zgo();mixing=false;busy=false;wake(1800);const e={t,p:[...pick()],r:[r],z:{...S.z}};res=[r];$('now').textContent=`Premio mayor: ${SG[r.s]} ${z4(r.n)}. `+(won(e)?`Tu billete ganó ${$$(won(e))}`:'Tu billete no ganó');S.hist.unshift(e);add(e);S.hist=S.hist.slice(0,20);save();hist();trays();cash();lock();return}
+async function go(){if(busy){skip=true;return}busy=true;skip=false;lock();$('sv').hidden=true;const t=S.tab;if(t==='zodiaco'){$('cash').innerHTML='';const r=await zgo();mixing=false;busy=false;wake(1800);const e={t,p:[...pick()],r:[r],z:{...S.z}};res=[r];$('now').textContent=`Premio mayor: ${SG[r.s]} ${z4(r.n)}. `+(won(e)?`Tu billete ganó ${$$(won(e))}`:'Tu billete no ganó');e.f=Date.now();e.id='s'+e.f+'-'+rnd(1e6);S.hist.unshift(e);add(e);S.hist=S.hist.slice(0,20);save();hist();trays();cash();lock();return}
  const R=draw(t);res=R.map(()=>[]);green=null;let g=false;trays();$('cash').innerHTML='';
  for(let k=0;k<R.length;k++){urns.forEach(u=>fill(u,t));for(let i=0;i<R[k].length;i++){if(!skip)$('now').textContent=t==='tris'?'Urna '+(i+1)+' de 5':G.melate.rows[k]+(i===6?': sale el adicional':': esfera '+(i+1)+' de 6');
   mixing=!still&&!skip;wake(1500);await wait(i?850:1500);const u=t==='tris'?urns[i]:urns[0],b=u.b.find(b=>b.v===R[k][i]);if(b)b.out=skip||still?1:0;await wait(480);res[k].push(R[k][i]);trays()}}
  if(t==='tris'&&S.tris.x){g=rnd(3)===0;if(!skip)$('now').textContent='Urna del multiplicador';await wait(1100);const b=urns[5].b.find(b=>(b.v==='v')===g);b.out=skip||still?1:0;await wait(480);green=g}
  mixing=false;busy=false;wake(1800);const h=R.map(r=>hits(r));$('now').textContent=t==='tris'?`Salió ${R[0].join('')}: `+(k=>k?`ganaste en ${k} ${k===1?'modalidad':'modalidades'}`:'sin premio')(S.tris.m.filter(i=>ok5(i,R[0],pick())).length):'Aciertos: '+h.map((x,k)=>G.melate.rows[k]+' '+x).join(', ');
- const e={t,p:[...pick()],r:R,m:S.mod};if(t==='tris'){e.b={...S.tris,m:[...S.tris.m]};e.g=g}S.hist.unshift(e);add(e);S.hist=S.hist.slice(0,20);save();hist();trays();cash();lock()}
+ const e={t,p:[...pick()],r:R,m:S.mod};if(t==='tris'){e.b={...S.tris,m:[...S.tris.m]};e.g=g}e.f=Date.now();e.id='s'+e.f+'-'+rnd(1e6);S.hist.unshift(e);add(e);S.hist=S.hist.slice(0,20);save();hist();trays();cash();lock()}
 const C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 function zmany(N){const p=num(pick()),z=S.z,T=Z[z.e?1:0],c=[0,0,0,0,0,0,0];let w=0;
  for(let q=0;q<N;q++){const a=rnd(10000),b=rnd(600),k=rnd(12),bk=b/50|0,mine=a<600&&(a/50|0)===k;let m;
@@ -215,6 +224,7 @@ $('bet').oninput=e=>{if(e.target.id==='amt'){const v=e.target.value.trim();S.tri
 $('bet').onclick=e=>{if(e.target.id==='all'){S.tris.m=[...ids];for(const k of ids)$('m-'+k).checked=true;betNew()}};
 $('pick').oninput=e=>{const i=+e.target.id.split('-n')[1],v=e.target.value.trim();pick()[i]=/^\d+$/.test(v)?+v:null;res=[];green=null;zr=null;total();$('stats').innerHTML='';msg();trays();cash();if(valid())save()};
 $('mod').onchange=e=>{S.mod=+e.target.value;res=[];$('stats').innerHTML='';trays();cash();save()};
+$('sv').onclick=()=>S.hist[0]&&keep(S.hist[0].id);$('hist').onclick=e=>{if(e.target.dataset.g)keep(e.target.dataset.g)};$('keep').onclick=e=>{const x=e.target.dataset.x;if(x){S.keep=S.keep.filter(h=>h.id!==x);save();hist()}};
 $('clr').onclick=()=>{S.hist=[];S.tot={n:0,c:0,w:0};res=[];zr=null;save();hist();trays();cash()};
 window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{if(d&&G[d.tab]&&d.picks)S=d;fix();tab(S.tab);hist();let w0=cv.clientWidth;const ro=new ResizeObserver(()=>{if(cv.clientWidth!==w0&&!busy){w0=cv.clientWidth;lay()}});ro.observe(cv)};
