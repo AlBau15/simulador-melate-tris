@@ -1,0 +1,17 @@
+{
+  "name": "La tómbola: simulador",
+  "short_name": "La tómbola",
+  "description": "Simulador independiente de Melate, Tris y Zodiaco",
+  "lang": "es-MX",
+  "id": "/simulador-melate-tris/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffcf33",
+  "theme_color": "#ffcf33",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
