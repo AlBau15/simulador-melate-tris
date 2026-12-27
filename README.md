@@ -1,6 +1,6 @@
-# Simulador Melate y Tris
+# Simulador Melate, Tris y Zodiaco
 
-Simulador en español de la mecánica de los sorteos Melate, Revancha, Revanchita y Tris: urnas animadas, premios estimados y cuenta de lo ganado o perdido.
+Simulador en español de la mecánica de los sorteos Melate, Revancha, Revanchita, Tris y Zodiaco: urnas animadas, premios estimados y cuenta de lo ganado o perdido.
 
 ## Cómo usarlo
 
@@ -10,6 +10,7 @@ Abre `index.html` en un navegador. No hay que instalar nada. El historial se gua
 
 - Melate solo, con Revancha o con Revancha y Revanchita.
 - Tris con siete modalidades y multiplicador.
+- Sorteo Zodiaco y Zodiaco Especial, con premios directos, aproximaciones, terminaciones y reintegros.
 - Prueba de una jugada en 1,000 o 100,000 sorteos.
 
 ## Aviso
