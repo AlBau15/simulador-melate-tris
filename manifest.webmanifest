@@ -1,7 +1,7 @@
 {
   "name": "La tómbola: simulador",
   "short_name": "La tómbola",
-  "description": "Simulador independiente de Melate, Tris y Zodiaco",
+  "description": "Simulador independiente de Melate, Chispazo, Tris y Zodiaco",
   "lang": "es-MX",
   "id": "/simulador-melate-tris/",
   "start_url": "./",
